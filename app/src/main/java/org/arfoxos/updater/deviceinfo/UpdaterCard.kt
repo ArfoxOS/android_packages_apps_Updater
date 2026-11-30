@@ -56,7 +56,7 @@ import kotlin.math.roundToInt
 private const val MARK_X_HEIGHT_RATIO = 0.55f
 
 // Brand guide: "Do not warp, transform". Derive width from height to keep logo proportions.
-private const val MARK_WIDTH_MULTIPLIER = 2.5f
+private const val MARK_WIDTH_MULTIPLIER = 1f
 
 // Brand guide: "higher numbers' lower edges". Scale the gap from the mark, not a fixed dp.
 private const val VERSION_MARK_SPACING_RATIO = 0.10f
@@ -74,105 +74,16 @@ private const val PATTERN_SHADER_SRC =
     layout(color) uniform half4 iPatternColor;
     layout(color) uniform half4 iSheenColor;
 
-    float circleAlpha(float2 point, float2 center, float radius) {
-        return smoothstep(radius + 1.0, radius - 1.0, length(point - center));
-    }
-
-    float bottomSemiAlpha(float2 point, float2 center, float radius) {
-        return circleAlpha(point, center, radius) * step(center.y, point.y);
-    }
-
-    float rightSemiAlpha(float2 point, float2 center, float radius) {
-        return circleAlpha(point, center, radius) * step(center.x, point.x);
-    }
-
     half4 main(float2 fragCoord) {
-        float tileSize = iTileSize;
-        float radius = iRadius;
-        float2 local = mod(fragCoord, tileSize);
-        float hit = 0.0;
+        /* Diagonal hairlines — ArfoxOS replaces the old circle tiling. */
+        float period = max(iTileSize, iRadius * 4.0);
+        float phase = (fragCoord.x + fragCoord.y) / period;
+        float distanceToLine = abs(fract(phase) - 0.5);
+        float hit = smoothstep(0.40, 0.50, distanceToLine);
 
-        /* Accumulate coverage from this tile and its 8 neighbours. */
-        for (int dy = -1; dy <= 1; dy++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                float2 point = local - float2(float(dx), float(dy)) * tileSize;
-
-                /* Full circles. */
-                hit = max(hit, circleAlpha(point, float2(tileSize / 3.0, 0.0), radius));
-                hit = max(
-                    hit,
-                    circleAlpha(point, float2(tileSize * 2.0 / 3.0, tileSize / 3.0), radius)
-                );
-                hit = max(hit, circleAlpha(point, float2(0.0, tileSize * 2.0 / 3.0), radius));
-
-                /* Bottom semicircles. */
-                hit = max(
-                    hit,
-                    bottomSemiAlpha(
-                        point,
-                        float2(tileSize / 3.0, tileSize * 2.0 / 3.0),
-                        radius
-                    )
-                );
-                hit = max(hit, bottomSemiAlpha(point, float2(tileSize * 2.0 / 3.0, 0.0), radius));
-                hit = max(
-                    hit,
-                    bottomSemiAlpha(point, float2(0.0, tileSize / 3.0), radius)
-                );
-                hit = max(
-                    hit,
-                    bottomSemiAlpha(point, float2(tileSize / 2.0, tileSize / 2.0), radius)
-                );
-                hit = max(
-                    hit,
-                    bottomSemiAlpha(
-                        point,
-                        float2(tileSize * 5.0 / 6.0, tileSize * 5.0 / 6.0),
-                        radius
-                    )
-                );
-                hit = max(
-                    hit,
-                    bottomSemiAlpha(point, float2(tileSize / 6.0, tileSize / 6.0), radius)
-                );
-
-                /* Right semicircles. */
-                hit = max(
-                    hit,
-                    rightSemiAlpha(point, float2(tileSize / 2.0, tileSize * 5.0 / 6.0), radius)
-                );
-                hit = max(
-                    hit,
-                    rightSemiAlpha(point, float2(tileSize * 5.0 / 6.0, tileSize / 6.0), radius)
-                );
-                hit = max(
-                    hit,
-                    rightSemiAlpha(point, float2(tileSize / 6.0, tileSize / 2.0), radius)
-                );
-                hit = max(
-                    hit,
-                    rightSemiAlpha(
-                        point,
-                        float2(tileSize * 2.0 / 3.0, tileSize * 2.0 / 3.0),
-                        radius
-                    )
-                );
-                hit = max(hit, rightSemiAlpha(point, float2(0.0, 0.0), radius));
-                hit = max(
-                    hit,
-                    rightSemiAlpha(point, float2(tileSize / 3.0, tileSize / 3.0), radius)
-                );
-            }
-        }
-
-        /* Layer 1 — tiled shapes at 10% opacity. */
         float patternAlpha = 0.10 * hit * iPatternColor.a;
         half4 pattern = half4(iPatternColor.rgb * patternAlpha, patternAlpha);
 
-        /*
-         * Layer 2 — linear sheen, clipped to the same pattern coverage.
-         * The extra 16% multiplier matches the exported design opacity.
-         */
         float2 gradEnd = float2(iResolution.x * 1.0314, iResolution.y * 0.9208);
         float2 dir = gradEnd;
         float t = clamp(dot(fragCoord, dir) / dot(dir, dir), 0.0, 1.0);
@@ -189,7 +100,6 @@ private const val PATTERN_SHADER_SRC =
         float sheenAlpha = gradAlpha * 0.16 * hit * iSheenColor.a;
         half4 sheen = half4(iSheenColor.rgb * sheenAlpha, sheenAlpha);
 
-        /* Composite sheen over the base pattern. */
         return sheen + pattern * (1.0 - sheen.a);
     }
 """
@@ -255,7 +165,7 @@ fun UpdaterCard(
                         .padding(SettingsDimension.paddingLarge),
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.lineage_mark_tight),
+                        painter = painterResource(R.drawable.arfox_mark),
                         contentDescription = stringResource(R.string.brand_name),
                         modifier = Modifier
                             .width(markWidth)
