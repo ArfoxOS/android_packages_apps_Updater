@@ -24,6 +24,7 @@ data class NetworkUpdate(
     // @SerialName("date") val date: String,
     @SerialName("datetime") val datetime: Long,
     @SerialName("files") val files: List<NetworkUpdateFile>,
+    @SerialName("maintainer") val maintainer: String? = null,
     @SerialName("type") val type: String,
     @SerialName("version") val version: String,
 )
@@ -75,6 +76,7 @@ fun NetworkUpdate.toUpdate(): Update {
         fileSize = file.size,
         downloadUrl = file.url,
         version = version,
+        maintainer = maintainer,
         osPatchLevel = file.osPatchLevel,
         osSdkLevel = file.osSdkLevel ?: 0,
         payloadMetadataOffset = payloadMetadataRange?.offset,

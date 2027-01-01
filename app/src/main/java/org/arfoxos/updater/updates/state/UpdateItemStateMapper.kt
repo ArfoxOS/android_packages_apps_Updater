@@ -188,6 +188,7 @@ class UpdateItemStateMapper(
             securityUpdate = update.osPatchLevel?.let {
                 StringUtil.formatSecurityPatch(context, it)
             } ?: "",
+            maintainer = update.maintainer.orEmpty(),
             installNote = when (state.installBlockedReason) {
                 InstallUtils.BlockedReason.DOWNGRADE -> R.string.list_downgrade_blocked
                 InstallUtils.BlockedReason.VERSION_UNSUPPORTED -> R.string.list_major_upgrade_recovery_install

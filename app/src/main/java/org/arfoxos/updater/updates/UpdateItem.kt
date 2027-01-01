@@ -160,6 +160,14 @@ fun UpdateItem(
                                         )
                                     )
                                 }
+                                if (state.maintainer.isNotEmpty()) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.list_maintainer,
+                                            state.maintainer,
+                                        )
+                                    )
+                                }
                                 HorizontalDivider(
                                     modifier = Modifier.padding(
                                         top = SettingsSpace.small1,

@@ -31,6 +31,7 @@ data class Update(
     val timestamp: Long = 0,
     val type: String? = null,
     val version: String = "",
+    val maintainer: String? = null,
 ) {
     fun withAvailableOnline(v: Boolean) = copy(isAvailableOnline = v)
     fun withDownloadId(v: String) = copy(downloadId = v)
@@ -49,6 +50,7 @@ data class Update(
     fun withTimestamp(v: Long) = copy(timestamp = v)
     fun withType(v: String?) = copy(type = v)
     fun withVersion(v: String) = copy(version = v)
+    fun withMaintainer(v: String?) = copy(maintainer = v)
 
     fun toBuilder() = Builder(this)
 
@@ -76,6 +78,7 @@ data class Update(
         private var timestamp: Long = 0,
         private var type: String? = null,
         private var version: String = "",
+        private var maintainer: String? = null,
     ) {
         constructor(update: Update) : this(
             update.isAvailableOnline, update.downloadId, update.downloadUrl,
@@ -84,7 +87,7 @@ data class Update(
             update.payloadMetadataOffset, update.payloadMetadataSize, update.payloadOffset,
             update.payloadSize, update.payloadPropertiesOffset, update.payloadPropertiesSize,
             update.progress, update.speed, update.status, update.timestamp, update.type,
-            update.version,
+            update.version, update.maintainer,
         )
 
         fun setAvailableOnline(v: Boolean) = apply { isAvailableOnline = v }
@@ -110,11 +113,12 @@ data class Update(
         fun setTimestamp(v: Long) = apply { timestamp = v }
         fun setType(v: String?) = apply { type = v }
         fun setVersion(v: String) = apply { version = v }
+        fun setMaintainer(v: String?) = apply { maintainer = v }
         fun build() = Update(
             isAvailableOnline, downloadId, downloadUrl, eta, file, fileSize,
             isFinalizing, installProgress, name, osPatchLevel, osSdkLevel, payloadMetadataOffset,
             payloadMetadataSize, payloadOffset, payloadSize, payloadPropertiesOffset,
-            payloadPropertiesSize, progress, speed, status, timestamp, type, version,
+            payloadPropertiesSize, progress, speed, status, timestamp, type, version, maintainer,
         )
     }
 

@@ -19,6 +19,7 @@ data class UpdateItemState(
     val fileSize: String,
     val androidUpdateInfo: String,
     val securityUpdate: String,
+    val maintainer: String = "",
     @param:StringRes val installNote: Int,
 
     val progress: ProgressState?,
